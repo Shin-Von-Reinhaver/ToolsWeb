@@ -21,13 +21,13 @@ Ganti tema dan bahasa (ID/EN) lewat tombol di pojok atas.
 **Profil:** ketuk foto profil di beranda. Di bagian bawah panel ada animasi yang mulai setelah kamu mengetuk foto, tidak saat halaman dimuat. **Suara mati secara default**: tekan **Nyalakan suara** bila ingin mendengarnya (volume rendah; tombolnya berubah menjadi **Bisukan**, dan pilihanmu diingat setelah panel ditutup atau halaman dimuat ulang). Kontrol lain: **Jeda/Lanjut**, **Berhenti**, **Putar ulang**. Menutup profil menghentikan semuanya. Dengan `prefers-reduced-motion`, animasi tidak diputar otomatis (tekan **Putar**). Video dimuat hanya saat profil dibuka dan tidak tersedia offline; bila gagal dimuat, sisa profil tetap berfungsi.
 
 ## Jalankan di komputer
-```
+```bash
 python3 -m http.server 8080
-```
+```bash
 Buka `http://localhost:8080` (service worker butuh `http(s)`, bukan `file://`).
 
 ## Struktur proyek
-```
+```bash
 index.html          beranda (kartu aplikasi, pencarian, profil)
 tools/              8 halaman aplikasi (hasil build / diedit langsung, lihat di bawah)
 assets/  sw.js  manifest.webmanifest    ikon, service worker (offline), PWA
@@ -42,14 +42,14 @@ build/
   data.json         kamus EN dan katalog pencarian
   test.py           tes UI/PWA/panel/a11y
 docs/img/{id,en}/   tangkapan layar README
-```
+```bash
 
 ## Mengembangkan
 Ubah **sumber**, bukan hasil build, lalu rakit ulang:
-```
+```bash
 python3 build/build.py          # rakit ulang halaman, kit, katalog, versi cache
 python3 build/build.py --check  # harus lulus sebelum commit
-```
+```bash
 - Lima aplikasi hub (Utilitas, Teks, Dev, QR, Audio) dirakit dari `build/src/js/hub.js`, `build/src/js/apps/<alat>.js`, dan `build/src/css/hub.css`. Jangan edit `tools/<alat>.html` untuk kelimanya.
 - `index.html` serta halaman PDF, Gambar, dan Video diedit langsung; `build.py` hanya menyuntikkan blok kit (`kit.js`, `kit.css`) ke dalamnya.
 - Perubahan kamus EN atau katalog pencarian ada di `build/data.json` (`python3 build/build.py catalog` membuat ulang katalog; butuh Playwright).
@@ -59,19 +59,19 @@ python3 build/build.py --check  # harus lulus sebelum commit
 **Konvensi tampilan.** Jarak memakai skala 6/10/14/18/24/32 px: margin halaman 18 px, jarak kartu 16 sampai 18 px, kontrol utama minimal 44 px dan kontrol sekunder minimal 40 px (target sentuh). Ubah di `build/src/css/hub.css` (blok "Kelegaan" di akhir) untuk hub, di blok `polish` tiap halaman PDF/Gambar/Video, dan di blok "Kelegaan" `index.html`. Tes "Tata letak" menjaga nilai ini di 320, 360, dan 1280 px.
 
 **Aset animasi profil.** `assets/profile-anim.mp4` (maks. 8 MB, dicek tes) dibuat dari video sumber dengan:
-```
+```bash
 ffmpeg -i sumber.mp4 -vf "scale=480:270:flags=lanczos,fps=24" -c:v libx264 -preset slow -crf 36 -pix_fmt yuv420p -profile:v main -c:a aac -b:a 48k -ac 2 -movflags +faststart assets/profile-anim.mp4
 ffmpeg -ss 5 -i sumber.mp4 -frames:v 1 -vf scale=480:270 -q:v 5 assets/profile-anim.jpg
-```
+```bash
 Video sumber (ratusan MB) tidak disimpan di repo. Video memang tidak dipra-cache oleh `sw.js` (permintaan `Range` dan `.mp4` dilewati), supaya instalasi offline tetap ringan.
 
 ## Tes
 Pasang sekali: `pip install playwright==1.63.0 && python3 -m playwright install chromium && (cd bot && npm ci)`
-```
+```bash
 python3 build/build.py --check                     # hasil build sesuai sumber
 python3 build/test.py [ui] [pwa] [panel] [a11y]    # tanpa nama = semua
 cd bot && npm test                                 # tes bot
-```
+```bash
 Tes bot membuat sendiri fixture gambar dan video kecil lewat ffmpeg di direktori sementara (dihapus setelah tes), jadi tidak perlu berkas pribadi. Isi `TEST_IMG`, `TEST_VID`, `TEST_VID_NOISY`, atau `TEST_VID_AUDIO` untuk memakai berkas sendiri. Tanpa ffmpeg, hanya tes media yang dilewati (alasannya ditampilkan); tanpa `sharp`, hanya tes khusus `sharp` yang dilewati, dan jalur cadangan ffmpeg tetap diuji.
 
 `ui`: semua alat terbuka tanpa galat, tata letak lega dan seragam (jarak, target sentuh, tanpa tumpang tindih di 320/360/1280 px), panel profil (animasi mulai hanya setelah diketuk, jeda/lanjut, berhenti, putar ulang, bisukan, keyboard, bahasa, reduced motion, audio ditolak, video gagal dimuat, pembersihan saat ditutup), tombol bantuan dan keyboard, tanpa elemen interaktif bersarang, tanpa luapan di 320 sampai 1280 px, offline. `pwa`: service worker dan pembaruan. `panel`: panel bot (tanpa menyambung ke WhatsApp). `a11y`: kontras semua tema, axe WCAG A/AA, keyboard, fokus.
@@ -87,13 +87,13 @@ Untuk membatasi API situs (`/api/*`):
 `ALLOWED_ORIGIN` sudah diisi di `wrangler.jsonc` (alamat situs tanpa garis miring akhir); isi nilai yang sama di `bot/.env` untuk bot. Kunci ini bukan API Token Cloudflare.
 
 ## Bot WhatsApp di Termux
-```
+```bash
 pkg update -y && pkg upgrade -y
 pkg install -y git nodejs-lts ffmpeg tmux
 git clone https://github.com/Shin-Von-Reinhaver/Project_Tools-Web-View.git
 cd Project_Tools-Web-View/bot && npm install --omit=optional --no-audit --no-fund
 termux-wake-lock && npm start
-```
+```bash
 `git` wajib (satu dependensi bot diambil dari GitHub). `--omit=optional` melewati `sharp`: di Termux/Android `sharp` tidak tersedia, dan bot otomatis memakai ffmpeg untuk stiker, resize, kompres, dan PDF gambar. Tanpa sudo, systemd, atau Docker; semua berkas sementara memakai `$TMPDIR` Termux.
 Pertama kali, masukkan nomor WhatsApp bot di terminal, lalu tautkan lewat WhatsApp → Perangkat tertaut → Tautkan dengan nomor telepon. Berikutnya cukup `npm start`. Daftar perintah: ketik `.menu`. Di PC/server: Node.js 20+ dan ffmpeg.
 
