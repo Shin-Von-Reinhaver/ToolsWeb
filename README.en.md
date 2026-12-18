@@ -21,13 +21,13 @@ Switch theme and language (ID/EN) with the buttons in the top corner.
 **Profile:** tap the profile photo on the home page. At the bottom of the panel there is an animation that starts after you tap the photo, never when the page loads. **Sound is off by default**: press **Turn sound on** if you want to hear it (low volume; the button then becomes **Mute**, and your choice is remembered after the panel is closed or the page is reloaded). Other controls: **Pause/Resume**, **Stop** and **Replay**. Closing the profile stops everything. With `prefers-reduced-motion` the animation does not start automatically (press **Play**). The video is loaded only when the profile opens and is not available offline; if it fails to load, the rest of the profile still works.
 
 ## Run on your computer
-```
+```bash
 python3 -m http.server 8080
-```
+```bash
 Open `http://localhost:8080` (the service worker needs `http(s)`, not `file://`).
 
 ## Project layout
-```
+```bash
 index.html          home page (app cards, search, profile)
 tools/              8 app pages (built / edited directly, see below)
 assets/  sw.js  manifest.webmanifest    icons, service worker (offline), PWA
@@ -42,14 +42,14 @@ build/
   data.json         EN dictionary and search catalog
   test.py           UI/PWA/panel/a11y tests
 docs/img/{id,en}/   README screenshots
-```
+```bash
 
 ## Development
 Edit the **sources**, not the build output, then rebuild:
-```
+```bash
 python3 build/build.py          # rebuild pages, kit, catalog, cache version
 python3 build/build.py --check  # must pass before committing
-```
+```bash
 - The five hub apps (Utilities, Text, Dev, QR, Audio) are built from `build/src/js/hub.js`, `build/src/js/apps/<tool>.js` and `build/src/css/hub.css`. Do not edit `tools/<tool>.html` for these five.
 - `index.html` and the PDF, Image and Video pages are edited directly; `build.py` only injects the kit blocks (`kit.js`, `kit.css`) into them.
 - The EN dictionary and the search catalog live in `build/data.json` (`python3 build/build.py catalog` regenerates the catalog; it needs Playwright).
@@ -59,19 +59,19 @@ python3 build/build.py --check  # must pass before committing
 **Display conventions.** Spacing uses a 6/10/14/18/24/32 px scale: 18 px page margins, 16 to 18 px between cards, primary controls at least 44 px and secondary controls at least 40 px (touch targets). Change it in `build/src/css/hub.css` (the "Kelegaan" block at the end) for the hub apps, in each PDF/Image/Video page's `polish` block, and in the "Kelegaan" block of `index.html`. The "Tata letak" tests guard these values at 320, 360 and 1280 px.
 
 **Profile animation asset.** `assets/profile-anim.mp4` (max. 8 MB, checked by the tests) was made from a source video with:
-```
+```bash
 ffmpeg -i source.mp4 -vf "scale=480:270:flags=lanczos,fps=24" -c:v libx264 -preset slow -crf 36 -pix_fmt yuv420p -profile:v main -c:a aac -b:a 48k -ac 2 -movflags +faststart assets/profile-anim.mp4
 ffmpeg -ss 5 -i source.mp4 -frames:v 1 -vf scale=480:270 -q:v 5 assets/profile-anim.jpg
-```
+```bash
 The source video (hundreds of MB) is not stored in the repo. `sw.js` deliberately does not precache the video (`Range` requests and `.mp4` are skipped), which keeps the offline install light.
 
 ## Tests
 Install once: `pip install playwright==1.63.0 && python3 -m playwright install chromium && (cd bot && npm ci)`
-```
+```bash
 python3 build/build.py --check                     # build output matches the sources
 python3 build/test.py [ui] [pwa] [panel] [a11y]    # no name = all
 cd bot && npm test                                 # bot tests
-```
+```bash
 The bot tests build their own small image and video fixtures with ffmpeg in a temporary directory (removed afterwards), so no personal files are needed. Set `TEST_IMG`, `TEST_VID`, `TEST_VID_NOISY` or `TEST_VID_AUDIO` to use your own files. Without ffmpeg only the media tests are skipped (the reason is printed); without `sharp` only the `sharp`-specific test is skipped and the ffmpeg fallback is still tested.
 
 `ui`: every tool opens without errors, roomy and consistent layout (spacing, touch targets, no overlap at 320/360/1280 px), the profile panel (animation starts only after the tap, pause/resume, stop, replay, mute, keyboard, language, reduced motion, rejected audio, failed video, cleanup on close), help buttons and keyboard, no nested interactive elements, no overflow from 320 to 1280 px, offline. `pwa`: service worker and updates. `panel`: bot panel (does not connect to WhatsApp). `a11y`: contrast in every theme, axe WCAG A/AA, keyboard, focus.
@@ -87,13 +87,13 @@ To restrict the site API (`/api/*`):
 `ALLOWED_ORIGIN` is already set in `wrangler.jsonc` (the site address without a trailing slash); use the same value in `bot/.env` for the bot. This key is not a Cloudflare API token.
 
 ## WhatsApp bot on Termux
-```
+```bash
 pkg update -y && pkg upgrade -y
 pkg install -y git nodejs-lts ffmpeg tmux
 git clone https://github.com/Shin-Von-Reinhaver/Project_Tools-Web-View.git
 cd Project_Tools-Web-View/bot && npm install --omit=optional --no-audit --no-fund
 termux-wake-lock && npm start
-```
+```bash
 `git` is required (one bot dependency is fetched from GitHub). `--omit=optional` skips `sharp`: it is not available on Termux/Android, and the bot then uses ffmpeg for stickers, resize, compression and image-to-PDF automatically. No sudo, systemd or Docker is needed; all temporary files use Termux's `$TMPDIR`.
 The first time, enter the bot's WhatsApp number in the terminal, then link it in WhatsApp → Linked devices → Link with phone number. Afterwards just run `npm start`. Type `.menu` for the command list. On a PC/server you need Node.js 20+ and ffmpeg.
 
