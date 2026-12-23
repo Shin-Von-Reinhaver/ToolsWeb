@@ -33,6 +33,7 @@ const crypto = require('crypto');
 
 const env = (k, d) => (process.env[k] !== undefined && process.env[k] !== '' ? process.env[k] : d);
 const digits = (s) => String(s || '').replace(/\D/g, '');
+const instanceId = env('BOT_INSTANCE_ID', 'default');
 const dataDir = env('DATA_DIR', path.join(__dirname, 'data'));
 
 /** Kunci API: dari .env, atau dibuat otomatis sekali lalu disimpan di data/config.json. */
@@ -75,7 +76,10 @@ module.exports = {
   serveStatic: env('SERVE_STATIC', '1') === '1',
   stickerPack: env('STICKER_PACK', 'Shin Bot'),
   stickerAuthor: env('STICKER_AUTHOR', 'Shin Von Reinhaver'),
-  authDir: path.join(__dirname, 'auth'),
+  // Override ini memungkinkan tiap instance berjalan sebagai proses Node terpisah.
+  // Nilai default mempertahankan perilaku CLI lama (./auth dan ./data).
+  instanceId,
+  authDir: env('AUTH_DIR', path.join(__dirname, 'auth')),
   dataDir,
   rootDir: path.join(__dirname, '..'),
   cooldownMs: 3000,
