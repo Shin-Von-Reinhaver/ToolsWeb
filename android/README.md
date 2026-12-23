@@ -16,7 +16,11 @@ as a Termux replacement. The current bot package declares Node.js >=20 and uses
 Baileys 6.7.24. Before enabling Start/Stop, the project needs a maintained Android
 Node runtime at a compatible Node version, a reproducible Android build of its
 native dependencies, and device tests for TLS, WebSocket, filesystem, QR/pairing,
-background execution, and shutdown.
+background execution, and shutdown. The official nodejs-mobile release line
+currently stops at Node 18.20.4, which is too old for this bot. A Node 24 LTS
+mobile fork exists as a build/preview candidate, but it is not approved for
+production until its source, binary, checksum, ABI, and device tests are pinned
+and verified. See [NODE_RUNTIME_DECISION.md](NODE_RUNTIME_DECISION.md).
 
 ## Build
 
@@ -33,13 +37,15 @@ runtime process per instance. Never share Baileys auth state between instances.
 
 ## Next engineering gates
 
-1. Select and pin an Android Node.js runtime that satisfies Node >=20.
+1. Complete the Node >=20 Android runtime compatibility spike in
+   [NODE_RUNTIME_DECISION.md](NODE_RUNTIME_DECISION.md).
 2. Prove the existing bot dependency tree works on Android ARM64.
-3. Refactor `bot/bot.js` so configuration, auth state, database, HTTP panel,
-   and socket lifecycle are instance-scoped instead of process-global.
+3. Refactor `bot/bot.js` into an instance factory with immutable per-instance
+   configuration, auth/data paths, timers, socket lifecycle, and log events;
+   preserve `node bot.js` as the existing single-instance entry point.
 4. Add an Android foreground service with notification and explicit stop action.
 5. Connect QR/pairing events and logs to the native UI.
-6. Add automated build and device/instrumentation tests before declaring support.
+6. Add automated build and physical-device/instrumentation tests before declaring support.
 
 The app must request only scoped access to a user-selected project directory.
 Secrets and WhatsApp auth files must remain private to the app sandbox.
