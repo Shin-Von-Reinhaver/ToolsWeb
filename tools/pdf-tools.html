@@ -1084,7 +1084,7 @@ html:root[data-skin="sky"]{--bg:#f0f7ff!important;--bg2:#e0eeff!important;--pn:#
   </div>
   <div id="edBody"><main id="edPages"></main><aside id="edPanel"></aside></div>
   <div id="edTools"></div>
-  <input type="file" id="edImgF" accept="image/*" multiple hidden><input type="file" id="esgF" accept="image/*" hidden>
+  <input type="file" id="edImgF" accept="*/*" multiple hidden><input type="file" id="esgF" accept="*/*" hidden>
 </section>
 <dialog id="esg"><h3>Tanda tangan</h3>
   <div class="seg" id="esgTabs"><button data-t="d" class="on">Gambar</button><button data-t="k">Ketik</button><button data-t="f">Foto</button></div>
@@ -1105,7 +1105,7 @@ html:root[data-skin="sky"]{--bg:#f0f7ff!important;--bg2:#e0eeff!important;--pn:#
   <label class="opt"><input type="checkbox" id="sAuto"><span>Hapus riwayat otomatis saat keluar<small>Dokumen terakhir dan pengaturan pembuat PDF dibersihkan tiap aplikasi ditutup atau dibuka ulang</small></span></label><div class="bstack"><button id="sCompat" data-a="cxcompat">Kompatibilitas &amp; izin…</button><button id="sWipe">Hapus riwayat sekarang</button><button id="sReset">Reset semua data</button></div>
   <div class="r"><span class="sp"></span><button class="p" id="dclose">Selesai</button></div></dialog>
 <input type="file" id="insF" accept=".pdf,application/pdf" hidden>
-<input type="file" id="stkF" accept="image/*" multiple hidden>
+<input type="file" id="stkF" accept="*/*" multiple hidden>
 <dialog id="stk"><h3>Pembuat stiker</h3><p class="mut">Pilih gambar (PNG transparan paling baik). Garis potong dibuat otomatis untuk mesin cutter seperti Cricut atau Silhouette, atau untuk dipotong manual.</p>
 <div class="r"><button id="stkAdd" data-ic="img">Pilih gambar</button><button id="stkClr">Kosongkan</button><span id="stkN" class="mut">Belum ada gambar</span></div>
 <div class="stg"><label>Sisi terpanjang (mm)<input type="number" id="stw" value="50" min="5" max="400"></label><label>Garis tepi putih (mm)<input type="number" id="stb" value="2" min="0" max="20" step="0.5"></label><label>Bentuk<select id="stsh"><option value="follow">Ikuti gambar</option><option value="rect">Persegi</option><option value="oval">Bulat / oval</option></select></label><label>Salinan per gambar<input type="number" id="stn" value="1" min="1" max="99"></label><label>Kertas<select id="stp"><option value="a4">A4</option><option value="a5">A5</option><option value="a6">A6</option><option value="letter">Letter</option><option value="4x6">4 x 6 inci</option></select></label><label>Jarak antar stiker (mm)<input type="number" id="stg" value="3" min="0" max="30"></label><label>Margin kertas (mm)<input type="number" id="stmg" value="8" min="0" max="40"></label><label>Toleransi latar<input type="range" id="stt" min="10" max="120" value="40"></label></div>
@@ -1616,7 +1616,7 @@ async function runConv(){busy('Mengubah halaman jadi gambar…');const t=targets
    idle();fs.length===1?save(fs[0].name,fs[0].data,jpg?'image/jpeg':'image/png'):save(base()+'-gambar.zip',zip(fs),'application/zip')}catch(e){idle();toast('Gagal: '+e.message,1)}}
 
 /* pembuat: gambar ke PDF dan gabung */
-const B={mode:'',items:[],view:'prev',z:1,act:-1,fx:'none',fit:'contain',bg:'white',q:'orig',trim:false};const SZ={a3:[841.89,1190.55],a4:[595.28,841.89],a5:[419.53,595.28],letter:[612,792],legal:[612,1008]};const GAL='image/*';const SZN={scl:'Skala bebas (100% = ukuran asli)',wid:'Sama lebar (panjang mengikuti gambar)',rel:'Ukuran relatif (lebar gambar dipertahankan)',fit:'Sesuai gambar',a4:'A4 · 210×297 mm',a3:'A3 · 297×420 mm',a5:'A5 · 148×210 mm',letter:'Letter · 216×279 mm',legal:'Legal · 216×356 mm'};const FX={scan:'none',gray:'grayscale(1)',doc:'grayscale(1) contrast(1.6) brightness(1.08)',bw:'grayscale(1) contrast(4) brightness(1.1)'};
+const B={mode:'',items:[],view:'prev',z:1,act:-1,fx:'none',fit:'contain',bg:'white',q:'orig',trim:false};const SZ={a3:[841.89,1190.55],a4:[595.28,841.89],a5:[419.53,595.28],letter:[612,792],legal:[612,1008]};const GAL='*/*';const SZN={scl:'Skala bebas (100% = ukuran asli)',wid:'Sama lebar (panjang mengikuti gambar)',rel:'Ukuran relatif (lebar gambar dipertahankan)',fit:'Sesuai gambar',a4:'A4 · 210×297 mm',a3:'A3 · 297×420 mm',a5:'A5 · 148×210 mm',letter:'Letter · 216×279 mm',legal:'Legal · 216×356 mm'};const FX={scan:'none',gray:'grayscale(1)',doc:'grayscale(1) contrast(1.6) brightness(1.08)',bw:'grayscale(1) contrast(4) brightness(1.1)'};
 function openBuild(m){const cam=m==='cam';if(cam)m='img';B.mode=m;B.items=[];$('#bt').textContent=m==='img'?'Gambar ke PDF':'Gabung PDF';$('#bacc').accept=m==='img'?GAL:'.pdf,application/pdf';$('#badd').innerHTML=ic(m==='img'?'open':'plus')+(m==='img'?'Pilih dari file':'Tambah PDF');$('#badd').title=m==='img'?'Pilih gambar dari file':'Tambah PDF';$('#bcam').hidden=m!=='img';B.z=1;B.act=-1;$('#imgopt').hidden=m!=='img';$('#mgopt').hidden=m==='img';show('build');renderBuild();if(cam){$('#bfx').value='scan';$('#btrim').checked=true;bsync();$('#bcamIn').click()}}
 $('#bback').onclick=()=>show('home');$('#badd').onclick=()=>$('#bacc').click();
 $('#bacc').onchange=e=>{const fs=[...e.target.files];e.target.value='';addFiles(fs)};
