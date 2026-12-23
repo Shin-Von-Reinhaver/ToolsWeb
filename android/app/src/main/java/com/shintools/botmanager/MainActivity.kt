@@ -72,7 +72,7 @@ class MainActivity : Activity() {
     private fun addInstance() {
         val prefs = getSharedPreferences("bot_instances", MODE_PRIVATE)
         val ids = prefs.getStringSet("ids", emptySet())!!.toMutableSet()
-        val id = "bot-" + UUID.randomUUID().toString().take(8)
+        val id = "bot-" + UUID.randomUUID().toString()
         ids.add(id)
         prefs.edit().putStringSet("ids", ids).putString("name:$id", "Bot ${ids.size}").apply()
         refreshInstances()
