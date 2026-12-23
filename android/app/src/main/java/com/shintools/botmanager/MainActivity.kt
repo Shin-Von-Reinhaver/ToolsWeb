@@ -7,18 +7,16 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
-import java.util.UUID
 
-/**
- * Native Android shell. WhatsApp execution stays disabled until a compatible
- * embedded Node runtime has passed Android device tests.
- */
+/** Native shell; execution remains disabled until the embedded runtime is verified. */
 class MainActivity : Activity() {
     private lateinit var root: LinearLayout
     private lateinit var list: LinearLayout
+    private lateinit var instanceStore: InstanceStore
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        instanceStore = InstanceStore(this)
         render()
     }
 
@@ -56,11 +54,9 @@ class MainActivity : Activity() {
             setPadding(0, 22, 0, 8)
         })
         list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        root.addView(list, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
-        ))
+        root.addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         root.addView(TextView(this).apply {
-            text = "Milestone 1 • UI native dan profil instance"
+            text = "Milestone 2 • profil dan direktori data terisolasi"
             gravity = Gravity.CENTER
             textSize = 12f
             setPadding(0, 12, 0, 0)
@@ -70,53 +66,45 @@ class MainActivity : Activity() {
     }
 
     private fun addInstance() {
-        val prefs = getSharedPreferences("bot_instances", MODE_PRIVATE)
-        val ids = prefs.getStringSet("ids", emptySet())!!.toMutableSet()
-        val id = "bot-" + UUID.randomUUID().toString()
-        ids.add(id)
-        prefs.edit().putStringSet("ids", ids).putString("name:$id", "Bot ${ids.size}").apply()
+        instanceStore.create("Bot " + (instanceStore.list().size + 1))
         refreshInstances()
     }
 
     private fun refreshInstances() {
         list.removeAllViews()
-        val prefs = getSharedPreferences("bot_instances", MODE_PRIVATE)
-        val ids = prefs.getStringSet("ids", emptySet())!!.toList().sorted()
-        if (ids.isEmpty()) {
+        val instances = instanceStore.list()
+        if (instances.isEmpty()) {
             list.addView(TextView(this).apply {
                 text = "Belum ada instance. Tekan Tambah instance untuk membuat profil bot."
                 textSize = 14f
             })
             return
         }
-        ids.forEach { id ->
+        instances.forEach { instance ->
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(16, 14, 16, 14)
                 setBackgroundColor(0xFFFFFFFF.toInt())
             }
             card.addView(TextView(this).apply {
-                text = prefs.getString("name:$id", id)
+                text = instance.displayName
                 textSize = 17f
                 setTextColor(0xFF172033.toInt())
             })
             card.addView(TextView(this).apply {
-                text = "Belum berjalan • runtime belum tersedia"
+                text = "Belum berjalan • data dan sesi tersimpan terpisah"
                 textSize = 13f
                 setPadding(0, 6, 0, 0)
             })
             card.addView(Button(this).apply {
-                text = "Hapus profil"
+                text = "Hapus profil dan datanya"
                 setOnClickListener {
-                    val updated = prefs.getStringSet("ids", emptySet())!!.toMutableSet()
-                    updated.remove(id)
-                    prefs.edit().putStringSet("ids", updated).remove("name:$id").apply()
+                    instanceStore.delete(instance.id)
                     refreshInstances()
                 }
             })
             list.addView(card, LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { bottomMargin = 12 })
         }
     }
