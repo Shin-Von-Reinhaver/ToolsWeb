@@ -118,3 +118,14 @@ Pengaturan opsional di `bot/.env` (format `NAMA=nilai`):
 MIT (`LICENSE`) hanya untuk kode buatan proyek ini. `assets/` hak ciptanya tetap pada pemiliknya.
 
 **Status aset animasi profil (`assets/profile-anim.mp4` dan `.jpg`): hak distribusinya belum terverifikasi.** Video ini memuat musik dan ilustrasi; pencipta dan pemegang hak cipta keduanya belum diketahui, dan tidak ada keterangan sumber, atribusi, atau lisensi di repo maupun di metadata berkas. Aset ini **tidak** tercakup lisensi MIT dan jangan dianggap bebas dipakai ulang. Untuk sementara aset dipertahankan apa adanya; pemilik repo perlu memastikan hak distribusinya (atau menggantinya dengan aset sendiri) sebelum situs dipakai lebih luas. Penggantinya cukup menimpa kedua berkas itu (lihat "Aset animasi profil"). Pustaka pihak ketiga (JsBarcode, Terser, jsQR, qrcode-generator, js-beautify, pdf.js, pdf-lib, dll.) memakai lisensi masing-masing; `lamejs` berlisensi LGPL-3.0.
+
+## Aplikasi Android (eksperimental)
+
+Proyek Android native awal ada di [`android/`](android/). Saat ini tersedia kerangka UI
+dan pembuatan/penghapusan profil instance lokal. **Runtime Node.js Android belum
+disertakan, sehingga bot WhatsApp belum bisa dijalankan langsung dari aplikasi ini.**
+Folder `bot/` dan cara menjalankan bot yang sudah ada tetap dipertahankan.
+
+Lihat [panduan Android](android/README.md) untuk status kompatibilitas, cara build,
+dan tahapan integrasi runtime. Jangan menganggap milestone ini sebagai pengganti
+Termux sebelum runtime Node.js >=20 dan pengujian perangkat selesai.
