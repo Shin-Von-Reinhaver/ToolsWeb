@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import java.util.UUID
 
 /**
  * Native Android shell. WhatsApp execution stays disabled until a compatible
@@ -71,7 +72,7 @@ class MainActivity : Activity() {
     private fun addInstance() {
         val prefs = getSharedPreferences("bot_instances", MODE_PRIVATE)
         val ids = prefs.getStringSet("ids", emptySet())!!.toMutableSet()
-        val id = "bot-" + (ids.size + 1)
+        val id = "bot-" + UUID.randomUUID().toString().take(8)
         ids.add(id)
         prefs.edit().putStringSet("ids", ids).putString("name:$id", "Bot ${ids.size}").apply()
         refreshInstances()
