@@ -126,6 +126,6 @@ dan pembuatan/penghapusan profil instance lokal. **Runtime Node.js Android belum
 disertakan, sehingga bot WhatsApp belum bisa dijalankan langsung dari aplikasi ini.**
 Folder `bot/` dan cara menjalankan bot yang sudah ada tetap dipertahankan.
 
-Lihat [panduan Android](android/README.md) untuk status kompatibilitas, cara build,
-dan tahapan integrasi runtime. Jangan menganggap milestone ini sebagai pengganti
+Lihat [panduan Android](android/README.md) dan [keputusan runtime Node.js](android/NODE_RUNTIME_DECISION.md)
+untuk status kompatibilitas, cara build, dan tahapan integrasi runtime. Jangan menganggap milestone ini sebagai pengganti
 Termux sebelum runtime Node.js >=20 dan pengujian perangkat selesai.
