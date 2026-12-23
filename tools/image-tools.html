@@ -385,7 +385,7 @@ html:root[data-skin="sky"]{--bg:#f0f7ff!important;--bg2:#e0eeff!important;--pn:#
  <button class="ib" id="undoBtn" data-ic="undo" title="Urungkan" aria-label="Urungkan" hidden></button><button class="ib" id="redoBtn" data-ic="redo" title="Ulangi" aria-label="Ulangi" hidden></button>
  <button class="ib" id="themeBtn" data-ic="moon" title="Ganti tema" aria-label="Ganti tema"></button>
  <button class="p" id="saveBtn" hidden></button>
- <input type="file" id="fin" accept="image/*" hidden><input type="file" id="fcam" accept="image/*" capture="environment" hidden><input type="file" id="fmulti" accept="image/*" multiple hidden>
+ <input type="file" id="fin" accept="*/*" hidden><input type="file" id="fcam" accept="image/*" capture="environment" hidden><input type="file" id="fmulti" accept="*/*" multiple hidden>
 </header>
 
 <section id="home" class="view on"><div class="wrap">
@@ -407,7 +407,7 @@ html:root[data-skin="sky"]{--bg:#f0f7ff!important;--bg2:#e0eeff!important;--pn:#
 </section>
 
 <section id="col" class="view"><div class="top" style="border-top:0"><button class="ib" id="cback" data-ic="left" aria-label="Kembali"></button><b>Kolase foto</b><span id="cq"></span><span class="sp"></span><button id="cadd" data-ic="plus">Tambah foto</button></div><div class="bgrid" id="cgrid"></div><div class="bset" id="cset"></div></section>
-<input type="file" id="fcol" accept="image/*" multiple hidden><input type="file" id="flogo" accept="image/*" hidden>
+<input type="file" id="fcol" accept="*/*" multiple hidden><input type="file" id="flogo" accept="*/*" hidden>
 <dialog id="sv"><h3>Simpan foto</h3>
  <label class="plab" style="display:block">Nama berkas<input type="text" id="svn" style="width:100%"></label>
  <div class="plab">Format</div><div class="seg" id="svf"><button data-f="image/jpeg" class="on">JPG</button><button data-f="image/png">PNG</button><button data-f="image/webp">WebP</button></div>
